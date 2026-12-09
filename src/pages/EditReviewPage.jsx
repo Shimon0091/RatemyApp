@@ -7,6 +7,9 @@ import Footer from '../components/Footer'
 import { getReviewById, updateReview } from '../lib/database'
 import { logger } from '../utils/logger'
 import RatingInput from '../components/RatingInput'
+
+// Same minimum as the write form and the database check.
+const MIN_REVIEW_LENGTH = 20
 import {
   LineEdit, LineAlert, LineCheck, LinePin,
 } from '../components/icons/line'
@@ -70,15 +73,21 @@ export default function EditReviewPage() {
   const [niceNeighbors, setNiceNeighbors] = useState(null)
   const [nearbyAmenities, setNearbyAmenities] = useState(null)
 
+  // Keyed on the user's id, not the user object: auth hands out a new object
+  // on every token refresh or tab return, and reloading here would wipe
+  // unsaved edits.
+  const userId = user?.id
+
   useEffect(() => {
     if (!authLoading) {
-      if (!user) {
+      if (!userId) {
         navigate('/login', { state: { from: `/edit-review/${id}` } })
       } else {
         loadReview()
       }
     }
-  }, [user, authLoading, id, navigate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, authLoading, id, navigate])
 
   const loadReview = async () => {
     setLoading(true)
@@ -96,6 +105,13 @@ export default function EditReviewPage() {
 
       if (reviewToEdit.status === 'rejected') {
         setError(t('editReview.cannotEditRejected'))
+        return
+      }
+
+      // The database lets an author change a review only while it waits for
+      // approval; say so instead of letting the save fail with a raw error.
+      if (reviewToEdit.status !== 'pending') {
+        setError(t('editReview.cannotEditPublished'))
         return
       }
 
@@ -136,6 +152,12 @@ export default function EditReviewPage() {
         return
       }
 
+      if (reviewText.trim().length < MIN_REVIEW_LENGTH) {
+        setError(t('editReview.reviewTextTooShort'))
+        setSubmitting(false)
+        return
+      }
+
       if (!overallRating || !maintenanceRating || !communicationRating || !valueRating) {
         setError(t('editReview.allRatingsRequired'))
         setSubmitting(false)
@@ -148,7 +170,9 @@ export default function EditReviewPage() {
         maintenance_rating: maintenanceRating,
         communication_rating: communicationRating,
         value_rating: valueRating,
+        // Keep tags this form does not show (e.g. clean, quiet) as they were.
         tags: {
+          ...(review?.tags || {}),
           depositReturned,
           contractRespected,
           maintenanceTimely,
@@ -168,7 +192,7 @@ export default function EditReviewPage() {
       navigate('/profile', { state: { message: t('editReview.success') } })
     } catch (err) {
       logger.error('Error updating review:', err)
-      setError(err.message || t('error.generic'))
+      setError(t('error.generic'))
     } finally {
       setSubmitting(false)
     }
@@ -266,14 +290,14 @@ export default function EditReviewPage() {
             {/* Review text */}
             <div className="bg-white rounded-2xl shadow-card border border-black/5 p-6 lg:p-8">
               <label className="block font-heading font-bold text-lg text-ink mb-4">
-                {t('writeReview.step2.reviewText')} *
+                {t('review.reviewText')} *
               </label>
               <textarea
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
                 className={inputClass}
                 rows={6}
-                placeholder={t('writeReview.step2.reviewPlaceholder')}
+                placeholder={t('writeReview.reviewPlaceholder')}
                 required
               />
             </div>
@@ -281,7 +305,7 @@ export default function EditReviewPage() {
             {/* Ratings */}
             <div className="bg-white rounded-2xl shadow-card border border-black/5 p-6 lg:p-8">
               <h3 className="font-heading font-bold text-lg text-ink mb-5">
-                {t('writeReview.step2.ratings')} *
+                {t('review.ratings')} *
               </h3>
               <div className="space-y-5">
                 <div>
@@ -306,13 +330,13 @@ export default function EditReviewPage() {
             {/* Tags */}
             <div className="bg-white rounded-2xl shadow-card border border-black/5 p-6 lg:p-8">
               <h3 className="font-heading font-bold text-lg text-ink mb-5">
-                {t('writeReview.step2.specificQuestions')}
+                {t('writeReview.specificQuestions')}
               </h3>
               <div className="space-y-3">
-                <YesNo label={t('writeReview.step2.depositReturned')} value={depositReturned} onChange={setDepositReturned} />
-                <YesNo label={t('writeReview.step2.contractRespected')} value={contractRespected} onChange={setContractRespected} />
-                <YesNo label={t('writeReview.step2.maintenanceTimely')} value={maintenanceTimely} onChange={setMaintenanceTimely} />
-                <YesNo label={t('writeReview.step2.responsive')} value={responsive} onChange={setResponsive} />
+                <YesNo label={t('writeReview.q.deposit')} value={depositReturned} onChange={setDepositReturned} />
+                <YesNo label={t('writeReview.q.contract')} value={contractRespected} onChange={setContractRespected} />
+                <YesNo label={t('writeReview.q.repairs')} value={maintenanceTimely} onChange={setMaintenanceTimely} />
+                <YesNo label={t('writeReview.q.responsive')} value={responsive} onChange={setResponsive} />
 
                 <div className="pt-3">
                   <h4 className="font-heading font-bold text-ink mb-3">על השכונה</h4>

@@ -13,8 +13,12 @@ import {
   LineBadgeCheck,
 } from '../components/icons/line';
 
-// Google Places API Key from environment
-const GOOGLE_PLACES_API_KEY = import.meta.env.VITE_GOOGLE_PLACES_API_KEY || '';
+// Google Places API Key from environment (trimmed: the hosted value once
+// carried a trailing newline).
+const GOOGLE_PLACES_API_KEY = (import.meta.env.VITE_GOOGLE_PLACES_API_KEY || '').trim();
+
+// Postgres error code for a unique-constraint violation.
+const PG_UNIQUE_VIOLATION = '23505';
 
 const inputClass =
   'w-full rounded-xl bg-canvas border border-black/10 px-4 py-3 text-[15px] text-ink ' +
@@ -381,7 +385,12 @@ export default function WriteReviewPage() {
       });
     } catch (err) {
       logger.error('Error submitting review:', err);
-      setError('שגיאה בשליחת הביקורת. אנא נסה שוב.');
+      // 23505 = unique violation: one review per user per apartment.
+      setError(
+        err?.code === PG_UNIQUE_VIOLATION
+          ? t('writeReview.duplicateReview')
+          : 'שגיאה בשליחת הביקורת. אנא נסה שוב.'
+      );
     } finally {
       setIsSubmitting(false);
     }

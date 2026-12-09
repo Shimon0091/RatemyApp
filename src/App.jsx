@@ -5,6 +5,17 @@ import { LoadingSpinner } from './components/ui/LoadingSpinner'
 import ErrorBoundary from './components/ErrorBoundary'
 import CookieBanner from './components/CookieBanner'
 import { useAnalytics } from './hooks/useAnalytics'
+import Seo from './components/Seo'
+
+// Account and form pages: a real title, and kept out of search results.
+function PrivatePage({ title, children }) {
+  return (
+    <>
+      <Seo title={`${title} - דירגון`} noindex />
+      {children}
+    </>
+  )
+}
 
 // Lazy load pages for code splitting
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -49,12 +60,12 @@ function App() {
             <Route path="/property/:id" element={<PropertyPage />} />
             <Route path="/building/:city/:street/:number" element={<BuildingPage />} />
             <Route path="/search" element={<SearchResultsPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/write-review" element={<WriteReviewPage />} />
-            <Route path="/edit-review/:id" element={<EditReviewPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/my-reviews" element={<MyReviewsPage />} />
-            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/login" element={<PrivatePage title="התחברות"><LoginPage /></PrivatePage>} />
+            <Route path="/write-review" element={<PrivatePage title="כתיבת ביקורת"><WriteReviewPage /></PrivatePage>} />
+            <Route path="/edit-review/:id" element={<PrivatePage title="עריכת ביקורת"><EditReviewPage /></PrivatePage>} />
+            <Route path="/profile" element={<PrivatePage title="הפרופיל שלי"><ProfilePage /></PrivatePage>} />
+            <Route path="/my-reviews" element={<PrivatePage title="הביקורות שלי"><MyReviewsPage /></PrivatePage>} />
+            <Route path="/admin" element={<PrivatePage title="ניהול"><AdminDashboard /></PrivatePage>} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/about" element={<AboutPage />} />

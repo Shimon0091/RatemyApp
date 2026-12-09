@@ -13,11 +13,31 @@ function notifyConsentChange() {
   window.dispatchEvent(new Event(CONSENT_EVENT))
 }
 
+// localStorage throws when storage is disabled (some private modes). A throw
+// here used to take the whole app to the error screen; treat it as "no
+// stored choice". Without storage, analytics stays off (analytics.js reads
+// the same key and treats a throw as no consent).
+function readConsent() {
+  try {
+    return localStorage.getItem(COOKIE_CONSENT_KEY)
+  } catch {
+    return null
+  }
+}
+
+function storeConsent(value) {
+  try {
+    localStorage.setItem(COOKIE_CONSENT_KEY, value)
+  } catch {
+    /* storage unavailable: the banner will ask again on the next visit */
+  }
+}
+
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const consent = localStorage.getItem(COOKIE_CONSENT_KEY)
+    const consent = readConsent()
     let timer
     if (!consent) {
       // Small delay so it doesn't flash on first render
@@ -37,13 +57,13 @@ export default function CookieBanner() {
   }, [])
 
   const handleAccept = () => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, CONSENT_ACCEPTED)
+    storeConsent(CONSENT_ACCEPTED)
     setVisible(false)
     notifyConsentChange()
   }
 
   const handleDecline = () => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, CONSENT_DECLINED)
+    storeConsent(CONSENT_DECLINED)
     setVisible(false)
     notifyConsentChange()
   }

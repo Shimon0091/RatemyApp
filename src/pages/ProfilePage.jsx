@@ -34,15 +34,20 @@ export default function ProfilePage() {
 
   useScrollReveal([loading, reviews.length])
 
+  // Keyed on the id: auth hands out a new user object on every token refresh
+  // or tab return, which would otherwise reload the list each time.
+  const userId = user?.id
+
   useEffect(() => {
     if (!authLoading) {
-      if (!user) {
+      if (!userId) {
         navigate('/login', { state: { from: '/profile' } })
       } else {
         loadUserData()
       }
     }
-  }, [user, authLoading, navigate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, authLoading, navigate])
 
   const loadUserData = async () => {
     if (!user) return
@@ -198,8 +203,14 @@ export default function ProfilePage() {
             <div className="mt-6 space-y-5">
               {reviews.map((review) => {
                 const property = review.properties
+                // Floor and apartment are optional; leave out the empty parts.
                 const address = property
-                  ? `${property.street} ${property.building_number}, ${t('property.floor')} ${property.floor}, ${t('property.apartment')} ${property.apartment}, ${property.city}`
+                  ? [
+                      `${property.street} ${property.building_number}`,
+                      property.floor && `${t('property.floor')} ${property.floor}`,
+                      property.apartment && `${t('property.apartment')} ${property.apartment}`,
+                      property.city,
+                    ].filter(Boolean).join(', ')
                   : t('profile.propertyNotAvailable')
 
                 return (
@@ -260,7 +271,8 @@ export default function ProfilePage() {
                       ) : <span />}
 
                       <div className="flex items-center gap-2">
-                        {review.status !== 'rejected' && (
+                        {/* Authors can change a review only while it waits for approval */}
+                        {review.status === 'pending' && (
                           <button
                             onClick={() => navigate(`/edit-review/${review.id}`)}
                             className="btn inline-flex items-center gap-1.5 rounded-lg border border-petrol/25 text-petrol px-3.5 py-2 text-sm font-semibold hover:bg-petrol-50"

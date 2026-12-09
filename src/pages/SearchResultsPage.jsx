@@ -94,8 +94,14 @@ export default function SearchResultsPage() {
 
         if (cancelled) return
 
+        // A failed query is an error, not "no results".
         if (result.error) {
           console.error('Search error:', result.error)
+          setBuildings([])
+          setTotalCount(0)
+          setTotalPages(0)
+          setError(t('error.generic'))
+          return
         }
 
         setBuildings(result.data || [])
@@ -134,6 +140,10 @@ export default function SearchResultsPage() {
       15000
     )
       .then(result => {
+        if (result.error) {
+          setError(t('error.generic'))
+          return
+        }
         setBuildings(result.data || [])
         setTotalCount(result.count ?? 0)
         setTotalPages(result.totalPages || 0)

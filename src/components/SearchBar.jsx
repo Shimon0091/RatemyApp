@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { LinePin, LineSearch } from './icons/line'
 import { logger } from '../utils/logger'
 
-const GOOGLE_PLACES_API_KEY = import.meta.env.VITE_GOOGLE_PLACES_API_KEY || ''
+// Trimmed: the hosted value once carried a trailing newline.
+const GOOGLE_PLACES_API_KEY = (import.meta.env.VITE_GOOGLE_PLACES_API_KEY || '').trim()
 const MIN_QUERY_LENGTH = 2
 const DEBOUNCE_MS = 300
 
