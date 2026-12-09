@@ -11,6 +11,9 @@ import { Card, CardBody } from './ui/Card'
 import { Modal } from './ui/Modal'
 import { Input } from './ui/Input'
 
+// Postgres error code for a unique-constraint violation.
+const PG_UNIQUE_VIOLATION = '23505'
+
 export default function ReviewCard({ review }) {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -96,7 +99,15 @@ export default function ReviewCard({ review }) {
 
     try {
       const { error } = await reportReview(review.id, user.id, reportReason, reportDetails)
-      
+
+      // 23505 = this user already reported this review (one report per user).
+      if (error?.code === PG_UNIQUE_VIOLATION) {
+        setReported(true)
+        setShowReportModal(false)
+        alert('כבר דיווחת על הביקורת הזו. תודה!')
+        return
+      }
+
       if (error) {
         throw error
       }

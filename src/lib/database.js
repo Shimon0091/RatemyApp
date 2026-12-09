@@ -660,11 +660,16 @@ export async function getUserProfile(userId) {
 }
 
 // Check if user is admin
+// Throws when the lookup itself fails, so callers can tell "could not check"
+// apart from "not an admin". A missing profile row is simply "not an admin".
+const PGRST_NO_ROWS = 'PGRST116'
+
 export async function isUserAdmin(userId) {
   const { data, error } = await getUserProfile(userId)
-  
-  if (error || !data) return false
-  
+
+  if (error && error.code !== PGRST_NO_ROWS) throw error
+  if (!data) return false
+
   return data.role === 'admin'
 }
 

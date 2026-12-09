@@ -221,6 +221,8 @@ export default function AdminDashboard() {
   // Set when the admin check itself fails, so the dashboard is not shown at all
   const [accessError, setAccessError] = useState('')
 
+  const userId = user?.id
+
   // Check if user is admin
   useEffect(() => {
     const checkAdmin = async () => {
@@ -266,7 +268,10 @@ export default function AdminDashboard() {
     }
 
     checkAdmin()
-  }, [user, navigate])
+    // Keyed on the id: auth hands out a new user object on every token refresh
+    // or tab return, which would otherwise reload the whole dashboard.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, navigate])
 
   const loadData = async () => {
     setLoading(true)
