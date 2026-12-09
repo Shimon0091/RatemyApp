@@ -56,18 +56,23 @@ export function AuthProvider({ children }) {
     checkUser()
 
     // האזן לשינויים באימות
+    // This callback must stay synchronous: never await a Supabase call in it.
+    // auth-js may run it while holding its auth lock (session restore on page
+    // load, tab becoming visible again); an awaited query then waits for that
+    // same lock and every Supabase call on the page hangs forever.
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         logger.log('🔐 Auth state changed:', event, session?.user?.email)
-        
+
         if (event === 'SIGNED_IN' && session?.user) {
           logger.log('✅ User signed in:', session.user.email)
           setUser(session.user)
           setLoading(false)
-          
-          // Ensure user profile exists (fallback if trigger doesn't work)
-          await ensureUserProfile(session.user)
-          
+
+          // Ensure user profile exists (fallback if trigger doesn't work).
+          // Deferred so it runs after the auth lock is released (see above).
+          setTimeout(() => ensureUserProfile(session.user), 0)
+
           // Clean URL hash after successful sign in (for OAuth)
           setTimeout(() => {
             if (window.location.hash) {

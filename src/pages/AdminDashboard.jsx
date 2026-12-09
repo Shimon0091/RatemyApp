@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import RatingStars from '../components/RatingStars'
 import { getAdminEmails } from '../config/admin'
 import { logger } from '../utils/logger'
+import { withTimeout, TimeoutError } from '../utils/withTimeout'
 import { Badge } from '../components/ui/Badge'
 import {
   LineDoc, LineAlert, LineBuilding, LineCheck, LineX, LinePin,
@@ -23,6 +24,54 @@ const TAG_LABELS = {
   responsive: 'תקשורת מהירה',
   clean: 'נקייה',
   quiet: 'שקט',
+}
+
+// After this long the admin page stops waiting and shows an error instead of
+// spinning forever (a request that never answers, or a stuck auth client).
+const ADMIN_LOAD_TIMEOUT_MS = 15000
+const MSG_LOAD_TIMEOUT = 'הטעינה נמשכת יותר מדי זמן. נסו לרענן את הדף.'
+const MSG_ADMIN_CHECK_FAILED = 'לא הצלחנו לבדוק את הרשאות הניהול. נסו לרענן את הדף.'
+
+// Fetches everything the dashboard shows. Returns data instead of setting state,
+// so the caller can apply only a result that arrived before the timeout.
+async function fetchDashboardData() {
+  const { data: pending, error: pendingError } = await getPendingReviews()
+  if (pendingError) throw pendingError
+
+  const { data: reportsData, error: reportsError } = await getReports('pending')
+
+  const [
+    { count: totalReviews },
+    { count: pendingReviewsCount },
+    { count: approvedReviews },
+    { count: rejectedReviews },
+    { count: totalProperties },
+    { count: totalUsers },
+    { count: reportsCount }
+  ] = await Promise.all([
+    supabase.from('reviews').select('*', { count: 'exact', head: true }),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'rejected'),
+    supabase.from('properties').select('*', { count: 'exact', head: true }),
+    supabase.from('user_profiles').select('*', { count: 'exact', head: true }),
+    supabase.from('review_reports').select('*', { count: 'exact', head: true }).eq('status', 'pending')
+  ])
+
+  return {
+    pending: pending || [],
+    // null keeps the previous list, as before, when only the reports query fails
+    reports: reportsError ? null : (reportsData || []),
+    stats: {
+      totalReviews: totalReviews || 0,
+      pendingReviews: pendingReviewsCount || 0,
+      approvedReviews: approvedReviews || 0,
+      rejectedReviews: rejectedReviews || 0,
+      totalProperties: totalProperties || 0,
+      totalUsers: totalUsers || 0,
+      pendingReports: reportsCount || 0
+    }
+  }
 }
 
 const REVIEW_STATUS_META = {
@@ -165,6 +214,8 @@ export default function AdminDashboard() {
   })
   const [activeTab, setActiveTab] = useState('pending') // pending, approved, reports, stats
   const [error, setError] = useState('')
+  // Set when the admin check itself fails, so the dashboard is not shown at all
+  const [accessError, setAccessError] = useState('')
 
   // Check if user is admin
   useEffect(() => {
@@ -187,28 +238,27 @@ export default function AdminDashboard() {
         return
       }
 
+      let admin
       try {
-        const admin = await isUserAdmin(user.id)
-        logger.log('📊 AdminDashboard: Admin check from DB:', admin)
-
-        if (!admin) {
-          logger.log('❌ AdminDashboard: User is not admin')
-          alert('אין לך הרשאות אדמין!')
-          navigate('/')
-          return
-        }
-
-        logger.log('✅ AdminDashboard: User is admin by DB role')
-        await loadData()
+        admin = await withTimeout(isUserAdmin(user.id), ADMIN_LOAD_TIMEOUT_MS)
       } catch (err) {
+        // A failed or unanswered check is an error, not a "no permission" answer
         logger.error('Error checking admin:', err)
-        if (!isEmailAdmin) {
-          alert('אין לך הרשאות אדמין!')
-          navigate('/')
-          return
-        }
-        await loadData()
+        setAccessError(err instanceof TimeoutError ? MSG_LOAD_TIMEOUT : MSG_ADMIN_CHECK_FAILED)
+        setLoading(false)
+        return
       }
+      logger.log('📊 AdminDashboard: Admin check from DB:', admin)
+
+      if (!admin) {
+        logger.log('❌ AdminDashboard: User is not admin')
+        alert('אין לך הרשאות אדמין!')
+        navigate('/')
+        return
+      }
+
+      logger.log('✅ AdminDashboard: User is admin by DB role')
+      await loadData()
     }
 
     checkAdmin()
@@ -219,45 +269,13 @@ export default function AdminDashboard() {
     setError('')
 
     try {
-      const { data: pending, error: pendingError } = await getPendingReviews()
-      if (pendingError) throw pendingError
-      setPendingReviews(pending || [])
-
-      const { data: reportsData, error: reportsError } = await getReports('pending')
-      if (!reportsError) {
-        setReports(reportsData || [])
-      }
-
-      const [
-        { count: totalReviews },
-        { count: pendingReviewsCount },
-        { count: approvedReviews },
-        { count: rejectedReviews },
-        { count: totalProperties },
-        { count: totalUsers },
-        { count: reportsCount }
-      ] = await Promise.all([
-        supabase.from('reviews').select('*', { count: 'exact', head: true }),
-        supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-        supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-        supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'rejected'),
-        supabase.from('properties').select('*', { count: 'exact', head: true }),
-        supabase.from('user_profiles').select('*', { count: 'exact', head: true }),
-        supabase.from('review_reports').select('*', { count: 'exact', head: true }).eq('status', 'pending')
-      ])
-
-      setStats({
-        totalReviews: totalReviews || 0,
-        pendingReviews: pendingReviewsCount || 0,
-        approvedReviews: approvedReviews || 0,
-        rejectedReviews: rejectedReviews || 0,
-        totalProperties: totalProperties || 0,
-        totalUsers: totalUsers || 0,
-        pendingReports: reportsCount || 0
-      })
-
+      const data = await withTimeout(fetchDashboardData(), ADMIN_LOAD_TIMEOUT_MS)
+      setPendingReviews(data.pending)
+      if (data.reports) setReports(data.reports)
+      setStats(data.stats)
     } catch (err) {
-      setError('שגיאה בטעינת נתונים: ' + err.message)
+      logger.error('Error loading admin data:', err)
+      setError(err instanceof TimeoutError ? MSG_LOAD_TIMEOUT : 'שגיאה בטעינת נתונים: ' + err.message)
     } finally {
       setLoading(false)
     }
@@ -342,6 +360,27 @@ export default function AdminDashboard() {
           <div>
             <span className="mx-auto block w-10 h-10 rounded-full border-4 border-petrol/20 border-t-petrol animate-spin" />
             <p className="mt-4 text-muted">טוען נתוני אדמין...</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (accessError) {
+    return (
+      <div className="bg-canvas text-ink font-body min-h-screen flex flex-col">
+        <Header />
+        <div className="flex-1 grid place-items-center px-5 py-24 text-center">
+          <div role="alert">
+            <LineAlert className="mx-auto text-red-600" width="32" height="32" />
+            <p className="mt-4 text-red-700 font-medium">{accessError}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="btn mt-6 inline-flex items-center justify-center rounded-xl bg-petrol text-white px-5 py-3 font-bold hover:bg-petrol-700"
+            >
+              רענון הדף
+            </button>
           </div>
         </div>
         <Footer />
