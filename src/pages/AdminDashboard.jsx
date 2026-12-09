@@ -267,6 +267,7 @@ export default function AdminDashboard() {
   const loadData = async () => {
     setLoading(true)
     setError('')
+    setAccessError('') // admin is confirmed here; drop an error from an earlier failed check
 
     try {
       const data = await withTimeout(fetchDashboardData(), ADMIN_LOAD_TIMEOUT_MS)
