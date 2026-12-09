@@ -8,6 +8,7 @@ import ReviewCard from '../components/ReviewCard'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getProperty, getPropertyReviews } from '../lib/database'
 import { addressToBuildingPath } from '../lib/address'
+import { formatRentalYears } from '../lib/rentalPeriod'
 import { logger } from '../utils/logger'
 import {
   LinePin, LineBuilding, LineStarSolid, LineArrowLeft, LineChevronLeft,
@@ -82,7 +83,7 @@ export default function PropertyPage() {
       setReviews(reviewsData || [])
     } catch (err) {
       logger.error('Error loading property:', err)
-      setError('שגיאה בטעינת הנתונים: ' + err.message)
+      setError('לא הצלחנו לטעון את הדירה. נסו לרענן את הדף.')
     } finally {
       setLoading(false)
     }
@@ -436,7 +437,7 @@ export default function PropertyPage() {
                       value_rating: review.value_rating,
                       text: review.review_text,
                       date: review.created_at,
-                      rental_period: `${review.rental_start || ''} - ${review.rental_end || ''}`,
+                      rental_period: formatRentalYears(review.rental_start, review.rental_end),
                       helpful_count: review.helpful_count || 0,
                       not_helpful_count: review.not_helpful_count || 0,
                       tags: review.tags ? Object.entries(review.tags)

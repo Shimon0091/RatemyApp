@@ -62,12 +62,15 @@ export default function HomePage() {
 
       const { count: reviewsCount, error: reviewsError } = await supabase
         .from('reviews')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('status', 'approved')
 
+      // Only apartments that actually have an approved review count as "rated"
+      // (feeds the "more rated apartments" link).
       const { count: propertiesCount, error: propertiesError } = await supabase
         .from('properties')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
+        .gt('total_reviews', 0)
 
       if (reviewsError) logger.error('Error loading reviews:', reviewsError)
       if (propertiesError) logger.error('Error loading properties:', propertiesError)

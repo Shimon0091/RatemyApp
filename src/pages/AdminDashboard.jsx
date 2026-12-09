@@ -10,6 +10,7 @@ import RatingStars from '../components/RatingStars'
 import { getAdminEmails } from '../config/admin'
 import { logger } from '../utils/logger'
 import { withTimeout, TimeoutError } from '../utils/withTimeout'
+import { formatRentalMonth } from '../lib/rentalPeriod'
 import { Badge } from '../components/ui/Badge'
 import {
   LineDoc, LineAlert, LineBuilding, LineCheck, LineX, LinePin,
@@ -62,6 +63,7 @@ async function fetchDashboardData() {
     pending: pending || [],
     // null keeps the previous list, as before, when only the reports query fails
     reports: reportsError ? null : (reportsData || []),
+    reportsFailed: Boolean(reportsError),
     stats: {
       totalReviews: totalReviews || 0,
       pendingReviews: pendingReviewsCount || 0,
@@ -172,9 +174,9 @@ function ReviewDetails({ review, showStatus = false }) {
         <div className="text-sm text-muted mb-2 flex items-center gap-2">
           <LineClock className="text-petrol" width="16" height="16" />
           <strong className="text-ink font-semibold">תקופת שכירות:</strong>
-          {review.rental_start && new Date(review.rental_start + '-01').toLocaleDateString('he-IL', { year: 'numeric', month: 'long' })}
+          {formatRentalMonth(review.rental_start) || '?'}
           {' - '}
-          {review.rental_end && new Date(review.rental_end + '-01').toLocaleDateString('he-IL', { year: 'numeric', month: 'long' })}
+          {formatRentalMonth(review.rental_end) || '?'}
         </div>
       )}
 
@@ -203,6 +205,8 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [pendingReviews, setPendingReviews] = useState([])
   const [reports, setReports] = useState([])
+  // The reports query failed: say so instead of showing "no reports"
+  const [reportsFailed, setReportsFailed] = useState(false)
   const [stats, setStats] = useState({
     totalReviews: 0,
     pendingReviews: 0,
@@ -273,6 +277,7 @@ export default function AdminDashboard() {
       const data = await withTimeout(fetchDashboardData(), ADMIN_LOAD_TIMEOUT_MS)
       setPendingReviews(data.pending)
       if (data.reports) setReports(data.reports)
+      setReportsFailed(data.reportsFailed)
       setStats(data.stats)
     } catch (err) {
       logger.error('Error loading admin data:', err)
@@ -531,7 +536,13 @@ export default function AdminDashboard() {
           {/* Reports */}
           {activeTab === 'reports' && (
             <div className="mt-6">
-              {reports.length === 0 ? (
+              {reportsFailed && (
+                <div role="alert" className="mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-2.5">
+                  <LineAlert className="text-red-600 shrink-0 mt-0.5" width="20" height="20" />
+                  <p className="text-red-700 font-medium">לא הצלחנו לטעון את הדיווחים. נסו לרענן את הדף.</p>
+                </div>
+              )}
+              {reports.length === 0 && reportsFailed ? null : reports.length === 0 ? (
                 <EmptyState title={t('admin.noData')} text="אין דיווחים ממתינים לטיפול" />
               ) : (
                 <div className="space-y-4">

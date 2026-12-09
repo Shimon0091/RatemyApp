@@ -1,5 +1,36 @@
 import { supabase } from './supabase'
 
+// Columns a public visitor may see on an approved review. Deliberately no
+// user_id (links one author's reviews together), no monthly_rent, no
+// moderation fields and no profile embed. Public feeds name their columns
+// so a later column-level revoke on `reviews` cannot break the site.
+const PUBLIC_REVIEW_COLUMNS = `
+  id,
+  property_id,
+  overall_rating,
+  maintenance_rating,
+  communication_rating,
+  value_rating,
+  review_text,
+  rental_start,
+  rental_end,
+  tags,
+  helpful_count,
+  not_helpful_count,
+  created_at
+`
+
+// PostgREST filter syntax treats , ( ) as separators and " \ as quoting.
+// User search text goes inside an .or() filter, so drop those characters
+// instead of letting them break (or reshape) the filter.
+function stripFilterSyntax(text) {
+  return text.replace(/[,()"\\]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+// Postgres error code for a malformed uuid (e.g. /property/not-a-uuid).
+const PG_INVALID_TEXT_REPRESENTATION = '22P02'
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 // ======================
 // PROPERTIES
 // ======================
@@ -50,20 +81,28 @@ export async function getOrCreateProperty(addressData) {
   return { data, error }
 }
 
-// Get property by ID
+// Get property by ID. An unknown or malformed id is "not found"
+// ({ data: null, error: null }), not a database error.
 export async function getProperty(propertyId) {
+  if (!UUID_RE.test(String(propertyId || ''))) {
+    return { data: null, error: null }
+  }
+
   const { data, error } = await supabase
     .from('properties')
     .select('*')
     .eq('id', propertyId)
-    .single()
+    .maybeSingle()
 
+  if (error?.code === PG_INVALID_TEXT_REPRESENTATION) {
+    return { data: null, error: null }
+  }
   return { data, error }
 }
 
 // Normalize Hebrew geresh/apostrophe variants to % wildcard for flexible ilike matching
 function normalizeSearchText(text) {
-  return text.replace(/[\u05F3\u05F4'`\u0060]/g, '%')
+  return stripFilterSyntax(text).replace(/[\u05F3\u05F4'`\u0060]/g, '%')
 }
 
 // Search properties with filters and pagination
@@ -294,7 +333,7 @@ export async function getBuildingReviews(buildingKeyOrIds, options = {}) {
     let dbQuery = supabase
       .from('reviews')
       .select(`
-        *,
+        ${PUBLIC_REVIEW_COLUMNS},
         properties (
           id,
           street,
@@ -302,10 +341,6 @@ export async function getBuildingReviews(buildingKeyOrIds, options = {}) {
           floor,
           apartment,
           city
-        ),
-        user_profiles (
-          display_name,
-          avatar_url
         )
       `, { count: 'exact' })
       .in('property_id', propertyIds)
@@ -397,13 +432,7 @@ export async function getPropertyReviews(propertyId, options = {}) {
 
   let query = supabase
     .from('reviews')
-    .select(`
-      *,
-      user_profiles (
-        display_name,
-        avatar_url
-      )
-    `, { count: 'exact' })
+    .select(PUBLIC_REVIEW_COLUMNS, { count: 'exact' })
     .eq('property_id', propertyId)
 
   if (status) {
@@ -437,6 +466,7 @@ export async function getUserReviews(userId) {
     .select(`
       *,
       properties (
+        id,
         street,
         building_number,
         floor,
