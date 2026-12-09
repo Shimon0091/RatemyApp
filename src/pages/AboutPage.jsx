@@ -11,15 +11,15 @@ import {
 
 const principles = [
   { Icon: LineBadgeCheck, title: 'שקיפות', text: 'מידע אמיתי מהשטח, ללא פילטרים.' },
-  { Icon: LineUser, title: 'אנונימיות', text: 'הזהות שלך נשמרת בכל מקרה.' },
-  { Icon: LineHeart, title: 'חינם', text: 'ללא עלות, ללא כרטיס אשראי, לתמיד.' },
+  { Icon: LineUser, title: 'פרטיות', text: 'שמך לא מוצג באתר.' },
+  { Icon: LineHeart, title: 'חינם', text: 'ללא עלות וללא כרטיס אשראי.' },
   { Icon: LineBuilding, title: 'עצמאות', text: 'לא שייך למתווכים או לבעלי דירות.' },
 ]
 
 const steps = [
   { title: 'חפשו דירה', text: 'הזינו כתובת וראו ביקורות של שוכרים קודמים.' },
   { title: 'כתבו ביקורת', text: 'גרתם בדירה? שתפו את החוויה שלכם ועזרו לאחרים.' },
-  { title: 'אנונימיות', text: 'הביקורות מוצגות ללא פרטים מזהים של הכותב.' },
+  { title: 'פרטיות', text: 'הביקורות מוצגות בלי שם הכותב.' },
   { title: 'מודרציה', text: 'כל ביקורת עוברת בדיקה לפני פרסום להבטחת תוכן אמין.' },
 ]
 
@@ -100,7 +100,7 @@ export default function AboutPage() {
           <div className="reveal bg-petrol rounded-2xl shadow-lift p-8 lg:p-10 text-center text-white">
             <LineShekel className="mx-auto text-amber" width="30" height="30" />
             <h2 className="font-heading font-black text-2xl mt-4">מתחילים?</h2>
-            <p className="mt-2 text-white/80">חפשו דירה או שתפו את החוויה שלכם — בחינם ובאנונימיות.</p>
+            <p className="mt-2 text-white/80">חפשו דירה או שתפו את החוויה שלכם — בחינם, בלי שהשם שלכם יוצג באתר.</p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
               <Link
                 to="/search"

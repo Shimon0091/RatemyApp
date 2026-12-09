@@ -108,7 +108,7 @@ export default function HomePage() {
       alternateName: 'Diragon',
       url: BASE_URL,
       logo: `${BASE_URL}/og-image.png`,
-      description: 'הפלטפורמה הראשונה בישראל לדירוג דירות ובעלי בתים.',
+      description: 'דירוג דירות להשכרה בישראל, על ידי שוכרים.',
     },
     {
       '@context': 'https://schema.org',
@@ -130,8 +130,8 @@ export default function HomePage() {
   return (
     <div className="bg-canvas text-ink font-body min-h-screen overflow-x-hidden">
       <Seo
-        title="דירגון - דירוג דירות וביקורות על בעלי בתים בישראל"
-        description="הפלטפורמה הראשונה בישראל לדירוג דירות ובעלי בתים. בדקו ביקורות אמיתיות של שוכרים לפני שאתם חותמים על חוזה שכירות."
+        title="דירגון - דירוג דירות להשכרה וביקורות של שוכרים בישראל"
+        description="דירוג דירות להשכרה בישראל. בדקו ביקורות של שוכרים לפני שאתם חותמים על חוזה שכירות."
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />
@@ -190,7 +190,7 @@ export default function HomePage() {
             {/* search bar — shared component with Google Places autocomplete */}
             <SearchBar variant="hero" className="reveal mt-9 max-w-3xl" />
             <p className="reveal mt-4 text-white/80 text-sm">
-              הפלטפורמה הראשונה בישראל לדירוג דירות ובעלי בתים. בדוק ביקורות לפני שאתה שוכר.
+              בדוק ביקורות לפני שאתה שוכר.
             </p>
           </div>
         </section>
@@ -226,7 +226,7 @@ export default function HomePage() {
                 </span>
                 <div>
                   <h3 className="font-heading font-bold text-xl text-ink">רוצה לקרוא ביקורות?</h3>
-                  <p className="text-muted mt-1.5 leading-relaxed">מצא ביקורות אמיתיות על דירות ובעלי בתים לפני החתימה על החוזה.</p>
+                  <p className="text-muted mt-1.5 leading-relaxed">מצא ביקורות אמיתיות על דירות לפני החתימה על החוזה.</p>
                 </div>
               </div>
               <Link
@@ -288,7 +288,7 @@ export default function HomePage() {
             <div className="mt-14 grid md:grid-cols-3 gap-6">
               {[
                 { n: 1, Icon: IconPin, title: 'חפש את הדירה', body: 'הקלד כתובת או שם שכונה ומצא את הדירה שמעניינת אותך תוך שניות.' },
-                { n: 2, Icon: IconDoc, title: 'קרא ביקורות אמיתיות', body: 'ביקורות משוכרים אמיתיים, בעילום שם — כל אחת עוברת בדיקת מנהל לפני שהיא עולה.' },
+                { n: 2, Icon: IconDoc, title: 'קרא ביקורות אמיתיות', body: 'ביקורות של שוכרים, בלי שם הכותב — כל אחת עוברת בדיקת מנהל לפני שהיא עולה.' },
                 { n: 3, Icon: IconBadgeCheck, title: 'קבל החלטה מושכלת', body: 'חתום על חוזה בביטחון — בלי הפתעות ובלי חרטות.' },
               ].map((step) => (
                 <div key={step.n} className="reveal text-center px-6">
