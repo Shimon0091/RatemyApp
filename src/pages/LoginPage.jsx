@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { logger } from '../utils/logger'
+import { rememberReturnPath, takeReturnPath } from '../lib/returnAfterLogin'
 import {
   LineCheck, LineAlert, LineUser, LineLock, LineBadgeCheck, LineHeart,
 } from '../components/icons/line'
@@ -39,6 +40,7 @@ export default function LoginPage() {
     setSuccess('')
     try {
       logger.log('🔵 Clicked Google Sign In button')
+      rememberReturnPath(from)
       const { data, error } = await signInWithGoogle()
 
       if (error) {
@@ -68,6 +70,7 @@ export default function LoginPage() {
     setError('')
     setSuccess('')
     try {
+      rememberReturnPath(from)
       const { error } = await signInWithApple()
       if (error) throw error
     } catch (error) {
@@ -96,6 +99,9 @@ export default function LoginPage() {
           }
           throw error
         }
+
+        // Signed in on this page: drop any path left by an abandoned Google or Apple attempt.
+        takeReturnPath()
 
         if (data?.user) {
           logger.log('✅ Login successful, user:', data.user.email)

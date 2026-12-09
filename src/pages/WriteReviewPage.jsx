@@ -381,7 +381,7 @@ export default function WriteReviewPage() {
       // "received, pending approval" confirmation (ProfilePage renders state.message).
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
       navigate('/profile', {
-        state: { message: 'הביקורת התקבלה וממתינה לאישור. נעדכן אתכם ברגע שתאושר ותפורסם.' },
+        state: { message: 'הביקורת התקבלה וממתינה לאישור. היא תעלה לאתר אחרי שתאושר.' },
       });
     } catch (err) {
       logger.error('Error submitting review:', err);

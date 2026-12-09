@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { LoadingSpinner } from './components/ui/LoadingSpinner'
 import ErrorBoundary from './components/ErrorBoundary'
 import CookieBanner from './components/CookieBanner'
+import ReturnAfterLogin from './components/ReturnAfterLogin'
 import { useAnalytics } from './hooks/useAnalytics'
 import Seo from './components/Seo'
 
@@ -74,6 +75,7 @@ function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        <ReturnAfterLogin />
         <CookieBanner />
       </AuthProvider>
     </ErrorBoundary>
