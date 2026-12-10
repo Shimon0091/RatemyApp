@@ -581,12 +581,18 @@ export default function WriteReviewPage() {
                       <label className="block text-sm font-semibold text-ink mb-2">{t('property.floor')}</label>
                       <input value={floor} onChange={(e) => setFloor(e.target.value)} placeholder="למשל: 3" readOnly={lockedAddress} className={`${inputClass}${lockedAddress ? ' bg-black/5 text-muted cursor-not-allowed' : ''}`} />
                     </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-ink mb-2">{t('property.apartment')}</label>
-                      <input value={apartment} onChange={(e) => setApartment(e.target.value)} placeholder="למשל: 12" readOnly={lockedAddress} className={`${inputClass}${lockedAddress ? ' bg-black/5 text-muted cursor-not-allowed' : ''}`} />
-                    </div>
+                    {/* A locked address came from a public apartment page: its stored
+                        apartment number stays in state (duplicate-row guard) but is never shown. */}
+                    {!lockedAddress && (
+                      <div>
+                        <label className="block text-sm font-semibold text-ink mb-2">{t('property.apartment')}</label>
+                        <input value={apartment} onChange={(e) => setApartment(e.target.value)} placeholder="למשל: 12" className={inputClass} />
+                      </div>
+                    )}
                   </div>
-                  <p className="text-sm text-muted -mt-2">מספר הדירה לא יוצג באתר. באתר יופיעו רק הרחוב, הבניין והקומה.</p>
+                  {!lockedAddress && (
+                    <p className="text-sm text-muted -mt-2">מספר הדירה לא יוצג באתר. באתר יופיעו רק הרחוב, הבניין והקומה.</p>
+                  )}
 
                   <div>
                     <label className="block text-sm font-semibold text-ink mb-2">{t('property.city')} <span className="text-red-500">*</span></label>

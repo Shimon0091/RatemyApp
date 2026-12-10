@@ -186,7 +186,7 @@ export default function PropertyPage() {
 
   const seoTitle = `${fullAddress} - ביקורות ודירוג דירה | דירגון`
   const seoDescription = hasRatings
-    ? `דירוג ${(property.overall_rating || 0).toFixed(1)} מתוך 5 על סמך ${property.total_reviews} ביקורות של שוכרים על ${fullAddress}. קראו מה שוכרים כתבו בדירגון.`
+    ? `דירוג ${(property.overall_rating || 0).toFixed(1)} מתוך 5 על סמך ${property.total_reviews} ביקורות של שוכרים על ${fullAddress}. קראו חוות דעת של שוכרים בדירגון.`
     : `עדיין אין ביקורות על ${fullAddress}. היו הראשונים לשתף את חווית השכירות שלכם בדירגון.`
 
   // schema.org Product carries aggregateRating + review array for rich results.

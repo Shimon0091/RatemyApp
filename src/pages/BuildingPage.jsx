@@ -226,8 +226,8 @@ export default function BuildingPage() {
     ? `${fullAddress} - ביקורות ודירוג בניין | דירגון`
     : `${fullAddress} - ביקורות שוכרים | דירגון`
   const seoDescription = showHeadline
-    ? `דירוג ${overall.toFixed(1)} מתוך 5 על סמך ${totalReviews} ביקורות ב-${reviewedAptCount} דירות בכתובת ${fullAddress}. קראו מה שוכרים כתבו בדירגון.`
-    : `ביקורות שוכרים על הדירות בכתובת ${fullAddress}. קראו מה שוכרים כתבו או שתפו את החוויה שלכם בדירגון.`
+    ? `דירוג ${overall.toFixed(1)} מתוך 5 על סמך ${totalReviews} ביקורות ב-${reviewedAptCount} דירות בכתובת ${fullAddress}. קראו חוות דעת של שוכרים בדירגון.`
+    : `ביקורות שוכרים על הדירות בכתובת ${fullAddress}. קראו חוויות של שוכרים או שתפו את שלכם בדירגון.`
 
   const buildingJsonLd = {
     '@context': 'https://schema.org',

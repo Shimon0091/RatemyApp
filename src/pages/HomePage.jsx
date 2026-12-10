@@ -186,7 +186,7 @@ export default function HomePage() {
                 דירגון: המקום שלך למצוא<br className="hidden sm:block" /> ולדרג דירות להשכרה.
               </h1>
               <p className="mt-5 text-lg lg:text-xl text-white/85 leading-relaxed max-w-xl mr-0">
-                שוכרים משתפים איך היה לגור בדירה — כדי שתמצאו את הבית הבא בביטחון.
+                קהילת השוכרים של ישראל משתפת ביקורות — כדי שתמצאו את הבית הבא בביטחון.
               </p>
             </div>
 
@@ -229,7 +229,7 @@ export default function HomePage() {
                 </span>
                 <div>
                   <h3 className="font-heading font-bold text-xl text-ink">רוצה לקרוא ביקורות?</h3>
-                  <p className="text-muted mt-1.5 leading-relaxed">קרא מה שוכרים כתבו על הדירה לפני החתימה על החוזה.</p>
+                  <p className="text-muted mt-1.5 leading-relaxed">מצא ביקורות על דירות לפני החתימה על החוזה.</p>
                 </div>
               </div>
               <Link
@@ -291,7 +291,7 @@ export default function HomePage() {
             <div className="mt-14 grid md:grid-cols-3 gap-6">
               {[
                 { n: 1, Icon: IconPin, title: 'חפש את הדירה', body: 'הקלד כתובת או שם שכונה ומצא את הדירה שמעניינת אותך תוך שניות.' },
-                { n: 2, Icon: IconDoc, title: 'קרא ביקורות של שוכרים', body: 'בלי שם הכותב — כל אחת עוברת בדיקת מנהל לפני שהיא עולה.' },
+                { n: 2, Icon: IconDoc, title: 'קרא ביקורות', body: 'ביקורות של שוכרים, בלי שם הכותב — כל אחת עוברת בדיקת מנהל לפני שהיא עולה.' },
                 { n: 3, Icon: IconBadgeCheck, title: 'קבל החלטה מושכלת', body: 'חתום על חוזה בביטחון — בלי הפתעות ובלי חרטות.' },
               ].map((step) => (
                 <div key={step.n} className="reveal text-center px-6">
@@ -317,7 +317,7 @@ export default function HomePage() {
             <div className="max-w-6xl mx-auto px-5 lg:px-8">
               <div className="reveal text-center max-w-2xl mx-auto">
                 <h2 className="font-heading font-extrabold text-3xl lg:text-4xl text-ink">הדירות המדורגות ביותר</h2>
-                <p className="mt-3 text-muted text-lg">דירות שקיבלו דירוג משוכרים</p>
+                <p className="mt-3 text-muted text-lg">דירות מדורגות על ידי שוכרים שגרו בהן</p>
               </div>
 
               <div className="mt-14 grid md:grid-cols-3 gap-6">
