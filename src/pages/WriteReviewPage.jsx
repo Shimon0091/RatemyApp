@@ -62,6 +62,9 @@ function YesNo({ label, value, onChange }) {
 // logged out doesn't lose their work when we bounce them through /login.
 const DRAFT_KEY = 'diragon_review_draft';
 
+// Required before sending (owner's decision 2026-12-10, legal review).
+const DECLARATION_TEXT = 'אני מצהיר/ה שגרתי בדירה הזו, שכתבתי מניסיון אישי ובתום לב, ושלא כתבתי שמות או פרטים מזהים של אנשים.';
+
 export default function WriteReviewPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -128,6 +131,8 @@ export default function WriteReviewPage() {
   const [moveInDate, setMoveInDate] = useState(initial.moveInDate || '');
   const [moveOutDate, setMoveOutDate] = useState(initial.moveOutDate || '');
 
+  // Not persisted in the draft on purpose: the writer confirms again after a login bounce.
+  const [declared, setDeclared] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -327,6 +332,11 @@ export default function WriteReviewPage() {
 
     if (!reviewText || reviewText.length < 20) {
       setError('הביקורת חייבת להכיל לפחות 20 תווים');
+      return;
+    }
+
+    if (!declared) {
+      setError('יש לסמן את ההצהרה לפני השליחה');
       return;
     }
 
@@ -576,6 +586,7 @@ export default function WriteReviewPage() {
                       <input value={apartment} onChange={(e) => setApartment(e.target.value)} placeholder="למשל: 12" readOnly={lockedAddress} className={`${inputClass}${lockedAddress ? ' bg-black/5 text-muted cursor-not-allowed' : ''}`} />
                     </div>
                   </div>
+                  <p className="text-sm text-muted -mt-2">מספר הדירה לא יוצג באתר. באתר יופיעו רק הרחוב, הבניין והקומה.</p>
 
                   <div>
                     <label className="block text-sm font-semibold text-ink mb-2">{t('property.city')} <span className="text-red-500">*</span></label>
@@ -726,6 +737,18 @@ export default function WriteReviewPage() {
                     <input type="number" value={rentAmount} onChange={(e) => setRentAmount(e.target.value)} placeholder="₪" className={inputClass} />
                   </div>
                 </div>
+
+                <label className="mt-8 flex items-start gap-3 rounded-2xl border border-black/10 bg-canvas p-4 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={declared}
+                    onChange={(e) => setDeclared(e.target.checked)}
+                    className="mt-1 w-5 h-5 shrink-0 accent-petrol"
+                  />
+                  <span className="text-sm text-ink leading-relaxed">
+                    {DECLARATION_TEXT}
+                  </span>
+                </label>
 
                 {error && (
                   <div className="mt-6 p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2">

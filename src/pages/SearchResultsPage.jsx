@@ -182,7 +182,7 @@ export default function SearchResultsPage() {
     <div className="bg-canvas text-ink font-body min-h-screen flex flex-col overflow-x-hidden">
       <Seo
         title="חיפוש בניינים וביקורות - דירגון"
-        description="חפשו בניינים לפי כתובת או עיר וקראו ביקורות אמיתיות של שוכרים קודמים לפני שאתם שוכרים."
+        description="חפשו בניינים לפי כתובת או עיר וקראו ביקורות של שוכרים קודמים לפני שאתם שוכרים."
         canonicalPath="/search"
       />
       <Header />

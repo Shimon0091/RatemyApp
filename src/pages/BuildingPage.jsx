@@ -34,11 +34,10 @@ function positiveTagLabels(tags, t) {
   return POSITIVE_TAG_KEYS.filter((k) => tags[k] === true).map((k) => t(`tags.${k}`))
 }
 
-// "קומה 4 · דירה 12" with graceful fallbacks for partial data.
-function apartmentLabel(floor, apartment, t) {
-  if (floor && apartment) return t('building.floorApt', { floor, apartment })
+// "קומה 4". The apartment number is stored but never shown publicly
+// (owner's decision 2026-12-10: it identifies a landlord too closely).
+function apartmentLabel(floor, t) {
   if (floor) return `${t('property.floor')} ${floor}`
-  if (apartment) return `${t('property.apartment')} ${apartment}`
   return t('property.details')
 }
 
@@ -227,8 +226,8 @@ export default function BuildingPage() {
     ? `${fullAddress} - ביקורות ודירוג בניין | דירגון`
     : `${fullAddress} - ביקורות שוכרים | דירגון`
   const seoDescription = showHeadline
-    ? `דירוג ${overall.toFixed(1)} מתוך 5 על סמך ${totalReviews} ביקורות ב-${reviewedAptCount} דירות בכתובת ${fullAddress}. קראו חוות דעת אמיתיות של שוכרים בדירגון.`
-    : `ביקורות שוכרים על הדירות בכתובת ${fullAddress}. קראו חוויות אמיתיות או שתפו את שלכם בדירגון.`
+    ? `דירוג ${overall.toFixed(1)} מתוך 5 על סמך ${totalReviews} ביקורות ב-${reviewedAptCount} דירות בכתובת ${fullAddress}. קראו מה שוכרים כתבו בדירגון.`
+    : `ביקורות שוכרים על הדירות בכתובת ${fullAddress}. קראו מה שוכרים כתבו או שתפו את החוויה שלכם בדירגון.`
 
   const buildingJsonLd = {
     '@context': 'https://schema.org',
@@ -475,7 +474,7 @@ export default function BuildingPage() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="font-heading font-bold text-ink group-hover:text-petrol transition-colors truncate">
-                        {apartmentLabel(apt.floor, apt.apartment, t)}
+                        {apartmentLabel(apt.floor, t)}
                       </div>
                       <p className="text-muted text-sm mt-0.5 truncate">{meta}</p>
                     </div>
@@ -526,7 +525,7 @@ export default function BuildingPage() {
                             to={`/property/${prop.id}`}
                             className="inline-flex items-center gap-1 rounded-full bg-canvas border border-black/5 text-muted hover:text-petrol transition-colors text-xs font-semibold px-2.5 py-1"
                           >
-                            {apartmentLabel(prop.floor, prop.apartment, t)}
+                            {apartmentLabel(prop.floor, t)}
                           </Link>
                         ) : null}
                         {rRating != null && (

@@ -99,7 +99,6 @@
     "disclaimer": "This summary is based on renters' experiences at this address. The building may have different landlords per apartment — the data does not refer to any specific person.",
     "apartmentsInBuilding": "Apartments in the building",
     "allReviews": "All reviews in the building",
-    "floorApt": "Floor {{floor}} · Apt {{apartment}}",
     "belowThresholdTitle": "No unified building score yet",
     "belowThresholdBody": "A unified score for this address requires at least 3 approved reviews across at least 2 different apartments. Until then, reviews are shown per apartment, without an aggregated score.",
     "newBuildingTitle": "No reviews for this building yet",

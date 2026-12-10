@@ -10,7 +10,7 @@ import {
 } from '../components/icons/line'
 
 const principles = [
-  { Icon: LineBadgeCheck, title: 'שקיפות', text: 'מידע אמיתי מהשטח, ללא פילטרים.' },
+  { Icon: LineBadgeCheck, title: 'שקיפות', text: 'מה ששוכרים חוו, במילים שלהם.' },
   { Icon: LineUser, title: 'פרטיות', text: 'שמך לא מוצג באתר.' },
   { Icon: LineHeart, title: 'חינם', text: 'ללא עלות וללא כרטיס אשראי.' },
   { Icon: LineBuilding, title: 'עצמאות', text: 'לא שייך למתווכים או לבעלי דירות.' },

@@ -181,14 +181,12 @@ export default function PropertyPage() {
   const hasRatings = property.total_reviews > 0 && property.overall_rating > 0
 
   const buildingPath = addressToBuildingPath(property.street, property.building_number, property.city)
-  const aptCrumb = [
-    property.floor && `${t('property.floor')} ${property.floor}`,
-    property.apartment && `${t('property.apartment')} ${property.apartment}`,
-  ].filter(Boolean).join(' · ')
+  // The apartment number is stored but never shown publicly (owner's decision 2026-12-10).
+  const aptCrumb = property.floor ? `${t('property.floor')} ${property.floor}` : ''
 
   const seoTitle = `${fullAddress} - ביקורות ודירוג דירה | דירגון`
   const seoDescription = hasRatings
-    ? `דירוג ${(property.overall_rating || 0).toFixed(1)} מתוך 5 על סמך ${property.total_reviews} ביקורות של שוכרים על ${fullAddress}. קראו חוות דעת אמיתיות בדירגון.`
+    ? `דירוג ${(property.overall_rating || 0).toFixed(1)} מתוך 5 על סמך ${property.total_reviews} ביקורות של שוכרים על ${fullAddress}. קראו מה שוכרים כתבו בדירגון.`
     : `עדיין אין ביקורות על ${fullAddress}. היו הראשונים לשתף את חווית השכירות שלכם בדירגון.`
 
   // schema.org Product carries aggregateRating + review array for rich results.
@@ -283,14 +281,7 @@ export default function PropertyPage() {
                     {property.street} {property.building_number}
                   </h1>
                   <p className="mt-1.5 text-muted flex items-center gap-1.5">
-                    {(property.floor || property.apartment) && (
-                      <>
-                        {property.floor && `${t('property.floor')} ${property.floor}`}
-                        {property.floor && property.apartment && ', '}
-                        {property.apartment && `${t('property.apartment')} ${property.apartment}`}
-                        {' · '}
-                      </>
-                    )}
+                    {aptCrumb && `${aptCrumb} · `}
                     {property.city}
                   </p>
                   <Link
