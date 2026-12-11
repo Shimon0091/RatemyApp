@@ -5,6 +5,7 @@ import { LoadingSpinner } from './components/ui/LoadingSpinner'
 import ErrorBoundary from './components/ErrorBoundary'
 import CookieBanner from './components/CookieBanner'
 import { Analytics } from '@vercel/analytics/react'
+import { addressForCounter } from './lib/formStepTracking'
 import ReturnAfterLogin from './components/ReturnAfterLogin'
 import { useAnalytics } from './hooks/useAnalytics'
 import Seo from './components/Seo'
@@ -81,7 +82,7 @@ function App() {
         <ReturnAfterLogin />
         <CookieBanner />
         {/* Cookieless aggregate visit counting (Vercel Web Analytics); runs for every visitor, no consent gate. */}
-        <Analytics />
+        <Analytics beforeSend={addressForCounter} />
       </AuthProvider>
     </ErrorBoundary>
   )
