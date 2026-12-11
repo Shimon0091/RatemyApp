@@ -35,50 +35,75 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // PROPERTIES
 // ======================
 
-// Get or create property (uses upsert to avoid race conditions)
+// Columns a visitor may read on `properties`. The apartment number is stored
+// but never readable through the public API (column grant, migration
+// 2026-12-11): name the columns, never select('*').
+const PUBLIC_PROPERTY_COLUMNS = `
+  id,
+  street,
+  building_number,
+  floor,
+  city,
+  neighborhood,
+  overall_rating,
+  maintenance_rating,
+  communication_rating,
+  value_rating,
+  total_reviews,
+  deposit_returned_count,
+  contract_respected_count,
+  maintenance_timely_count,
+  parking_available_count,
+  nice_neighbors_count,
+  nearby_amenities_count,
+  building_key,
+  created_at,
+  updated_at
+`
+
+// Get or create a property and return { data: { id } }.
+// A review started from an existing apartment page already knows its id.
+// Otherwise the database function get_or_create_property matches or creates
+// the row by full address (apartment included) and returns only the id, so the
+// apartment number never comes back to the browser.
 export async function getOrCreateProperty(addressData) {
-  const { street, buildingNumber, city } = addressData
-  // floor/apartment are optional in the form (and not filled by Google Places autocomplete),
-  // but the DB columns are NOT NULL and part of the unique key. Coalesce blank to '' —
-  // sending null violates NOT NULL (HTTP 400 / 23502) and would also break dedup
-  // (NULL <> NULL in the unique constraint).
-  const floor = addressData.floor || ''
-  const apartment = addressData.apartment || ''
-
-  // Use upsert to handle concurrent submissions safely
-  const { data, error } = await supabase
-    .from('properties')
-    .upsert(
-      {
-        street,
-        building_number: buildingNumber,
-        floor,
-        apartment,
-        city
-      },
-      { onConflict: 'street,building_number,floor,apartment,city', ignoreDuplicates: true }
-    )
-    .select()
-    .maybeSingle()
-
-  // If upsert with ignoreDuplicates returns nothing (existing address), fetch the existing record.
-  // NOTE: must be maybeSingle() above — .single() errors (PGRST116) on the 0-row DO NOTHING result,
-  // which previously skipped this fallback and broke review submission for existing addresses.
-  if (!data && !error) {
-    const { data: existing, error: fetchError } = await supabase
-      .from('properties')
-      .select('*')
-      .eq('street', street)
-      .eq('building_number', buildingNumber)
-      .eq('floor', floor)
-      .eq('apartment', apartment)
-      .eq('city', city)
-      .single()
-
-    return { data: existing, error: fetchError }
+  if (addressData.propertyId && UUID_RE.test(String(addressData.propertyId))) {
+    return { data: { id: addressData.propertyId }, error: null }
   }
 
-  return { data, error }
+  const { data, error } = await supabase.rpc('get_or_create_property', {
+    p_street: addressData.street || '',
+    p_building_number: addressData.buildingNumber || '',
+    // Optional in the form; the columns are NOT NULL and part of the unique key.
+    p_floor: addressData.floor || '',
+    p_apartment: addressData.apartment || '',
+    p_city: addressData.city || ''
+  })
+
+  if (error) return { data: null, error }
+  if (!data) return { data: null, error: new Error('property was not created') }
+  return { data: { id: data }, error: null }
+}
+
+// Admin only: apartment numbers for the given property ids, merged into
+// review rows that embed `properties`. The database function checks the
+// admin role itself; for anyone else it returns no rows.
+async function withAdminApartments(rows, getProperty) {
+  const list = rows || []
+  const ids = [...new Set(list.map(getProperty).filter(Boolean).map((p) => p.id).filter(Boolean))]
+  if (ids.length === 0) return list
+
+  const { data, error } = await supabase.rpc('admin_property_apartments', { p_ids: ids })
+  if (error) {
+    console.error('admin_property_apartments failed:', error)
+    return list
+  }
+  const byId = new Map((data || []).map((r) => [r.id, r.apartment]))
+  return list.map((row) => {
+    const property = getProperty(row)
+    if (!property) return row
+    return { ...row, properties: { ...property, apartment: byId.get(property.id) || '' } }
+  })
 }
 
 // Get property by ID. An unknown or malformed id is "not found"
@@ -90,7 +115,7 @@ export async function getProperty(propertyId) {
 
   const { data, error } = await supabase
     .from('properties')
-    .select('*')
+    .select(PUBLIC_PROPERTY_COLUMNS)
     .eq('id', propertyId)
     .maybeSingle()
 
@@ -120,7 +145,7 @@ export async function searchProperties(query, options = {}) {
   try {
     let dbQuery = supabase
       .from('properties')
-      .select('*', { count: 'exact' })
+      .select(PUBLIC_PROPERTY_COLUMNS, { count: 'exact' })
 
     // Search by street or city (and optionally building number)
     if (query) {
@@ -181,7 +206,7 @@ export async function searchProperties(query, options = {}) {
 export async function getTopRatedProperties(limit = 10) {
   const { data, error } = await supabase
     .from('properties')
-    .select('*')
+    .select(PUBLIC_PROPERTY_COLUMNS)
     .gte('total_reviews', 3) // At least 3 reviews
     .order('overall_rating', { ascending: false })
     .limit(limit)
@@ -339,7 +364,6 @@ export async function getBuildingReviews(buildingKeyOrIds, options = {}) {
           street,
           building_number,
           floor,
-          apartment,
           city
         )
       `, { count: 'exact' })
@@ -470,7 +494,6 @@ export async function getUserReviews(userId) {
         street,
         building_number,
         floor,
-        apartment,
         city
       )
     `)
@@ -490,7 +513,6 @@ export async function getReviewById(reviewId, userId) {
         street,
         building_number,
         floor,
-        apartment,
         city
       )
     `)
@@ -684,10 +706,10 @@ export async function getPendingReviews() {
     .select(`
       *,
       properties (
+        id,
         street,
         building_number,
         floor,
-        apartment,
         city
       ),
       user_profiles (
@@ -698,7 +720,8 @@ export async function getPendingReviews() {
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
 
-  return { data, error }
+  if (error) return { data, error }
+  return { data: await withAdminApartments(data, (row) => row.properties), error: null }
 }
 
 // Approve/Reject review (admin)
@@ -724,7 +747,7 @@ export async function getReports(status = 'pending') {
       *,
       reviews (
         *,
-        properties (street, building_number, floor, apartment, city),
+        properties (id, street, building_number, floor, city),
         user_profiles (display_name, avatar_url)
       )
     `)

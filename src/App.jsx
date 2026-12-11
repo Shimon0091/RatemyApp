@@ -36,6 +36,7 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
 const FaqPage = lazy(() => import('./pages/FaqPage'))
+const AccessibilityPage = lazy(() => import('./pages/AccessibilityPage'))
 
 // Loading fallback component
 function PageLoader() {
@@ -73,6 +74,7 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FaqPage />} />
+            <Route path="/accessibility" element={<AccessibilityPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

@@ -31,6 +31,7 @@ const STATIC_ROUTES = [
   { loc: '/contact', changefreq: 'yearly', priority: '0.4' },
   { loc: '/terms', changefreq: 'yearly', priority: '0.3' },
   { loc: '/privacy', changefreq: 'yearly', priority: '0.3' },
+  { loc: '/accessibility', changefreq: 'yearly', priority: '0.3' },
 ]
 
 // Read env from process.env first (Vercel/CI), then fall back to a local .env

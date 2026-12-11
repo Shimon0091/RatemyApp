@@ -203,12 +203,11 @@ export default function ProfilePage() {
             <div className="mt-6 space-y-5">
               {reviews.map((review) => {
                 const property = review.properties
-                // Floor and apartment are optional; leave out the empty parts.
+                // Floor is optional; the apartment number is never shown. Leave out empty parts.
                 const address = property
                   ? [
                       `${property.street} ${property.building_number}`,
                       property.floor && `${t('property.floor')} ${property.floor}`,
-                      property.apartment && `${t('property.apartment')} ${property.apartment}`,
                       property.city,
                     ].filter(Boolean).join(', ')
                   : t('profile.propertyNotAvailable')

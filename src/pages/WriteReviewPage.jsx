@@ -362,6 +362,8 @@ export default function WriteReviewPage() {
 
       const reviewData = {
         addressData: {
+          // Started from an apartment page: reuse that property row as is.
+          propertyId: lockedAddress ? initial.propertyId : null,
           street,
           buildingNumber,
           floor: floor || null,

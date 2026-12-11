@@ -59,6 +59,7 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-white/70">
               <li><Link to="/terms" className="hover:text-white transition-colors">{t('footer.terms')}</Link></li>
               <li><Link to="/privacy" className="hover:text-white transition-colors">{t('footer.privacy')}</Link></li>
+              <li><Link to="/accessibility" className="hover:text-white transition-colors">{t('footer.accessibility')}</Link></li>
               <li>
                 <button
                   type="button"

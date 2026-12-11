@@ -54,7 +54,7 @@ async function fetchDashboardData() {
     supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
     supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'rejected'),
-    supabase.from('properties').select('*', { count: 'exact', head: true }),
+    supabase.from('properties').select('id', { count: 'exact', head: true }),
     supabase.from('user_profiles').select('*', { count: 'exact', head: true }),
     supabase.from('review_reports').select('*', { count: 'exact', head: true }).eq('status', 'pending')
   ])

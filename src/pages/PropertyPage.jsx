@@ -108,7 +108,6 @@ export default function PropertyPage() {
         street: property.street || '',
         buildingNumber: property.building_number || '',
         floor: property.floor || '',
-        apartment: property.apartment || '',
         city: property.city || '',
       },
     })
@@ -221,7 +220,7 @@ export default function PropertyPage() {
           bestRating: 5,
           worstRating: 1,
         },
-        author: { '@type': 'Person', name: 'שוכר/ת אנונימי/ת' },
+        author: { '@type': 'Person', name: 'שוכר/ת' },
       }
       if (r.created_at) node.datePublished = new Date(r.created_at).toISOString().slice(0, 10)
       if (r.review_text) node.reviewBody = r.review_text

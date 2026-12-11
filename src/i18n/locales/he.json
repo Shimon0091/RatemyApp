@@ -120,7 +120,7 @@
     "summary": "הציון הכולל בכתובת זו הוא {{rating}} על סמך {{reviews}} ביקורות ב-{{apts}} דירות.",
     "summaryHighlights": " שוכרים מדגישים במיוחד {{labels}}.",
     "reviewsInBuilding": "ביקורות בבניין",
-    "anonymousRenter": "שוכר/ת אנונימי/ת",
+    "anonymousRenter": "שוכר/ת",
     "reportedIn": "דווח מ-{{count}} מתוך {{total}} הביקורות"
   },
   "tags": {
@@ -187,7 +187,7 @@
     }
   },
   "reviewCard": {
-    "anonymousRenter": "שוכר אנונימי",
+    "anonymousRenter": "שוכר",
     "rentalPeriod": "תקופת שכירות",
     "wasHelpful": "האם הביקורת הזאת עזרה לך?",
     "yes": "כן",
@@ -218,6 +218,7 @@
     "information": "מידע",
     "terms": "תנאי שימוש",
     "privacy": "מדיניות פרטיות",
+    "accessibility": "הצהרת נגישות",
     "manageCookies": "ניהול עוגיות",
     "contact": "צור קשר",
     "faq": "שאלות נפוצות",
