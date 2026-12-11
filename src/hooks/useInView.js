@@ -11,15 +11,13 @@ const prefersReducedMotion = () =>
  */
 export function useInView({ threshold = 0.25, rootMargin = '0px 0px -10% 0px' } = {}) {
   const ref = useRef(null)
-  const [isInView, setIsInView] = useState(false)
+  const [isInView, setIsInView] = useState(
+    () => prefersReducedMotion() || typeof IntersectionObserver === 'undefined',
+  )
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return undefined
-    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
-      setIsInView(true)
-      return undefined
-    }
+    if (!el || isInView) return undefined
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -31,7 +29,7 @@ export function useInView({ threshold = 0.25, rootMargin = '0px 0px -10% 0px' } 
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [threshold, rootMargin])
+  }, [threshold, rootMargin, isInView])
 
   return [ref, isInView]
 }
