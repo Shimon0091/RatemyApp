@@ -158,8 +158,8 @@ export default function EditReviewPage() {
         return
       }
 
-      if (!overallRating || !maintenanceRating || !communicationRating || !valueRating) {
-        setError(t('editReview.allRatingsRequired'))
+      if (!overallRating) {
+        setError(t('editReview.overallRatingRequired'))
         setSubmitting(false)
         return
       }
@@ -167,9 +167,9 @@ export default function EditReviewPage() {
       const updates = {
         review_text: reviewText,
         overall_rating: overallRating,
-        maintenance_rating: maintenanceRating,
-        communication_rating: communicationRating,
-        value_rating: valueRating,
+        maintenance_rating: maintenanceRating || null,
+        communication_rating: communicationRating || null,
+        value_rating: valueRating || null,
         // Keep tags this form does not show (e.g. clean, quiet) as they were.
         tags: {
           ...(review?.tags || {}),
@@ -313,15 +313,15 @@ export default function EditReviewPage() {
                   <RatingInput value={overallRating} onChange={setOverallRating} />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-ink mb-2">{t('rating.maintenance')} *</label>
+                  <label className="block text-sm font-semibold text-ink mb-2">{t('rating.maintenance')} <span className="font-normal text-muted">({t('form.optional')})</span></label>
                   <RatingInput value={maintenanceRating} onChange={setMaintenanceRating} />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-ink mb-2">{t('rating.communication')} *</label>
+                  <label className="block text-sm font-semibold text-ink mb-2">{t('rating.communication')} <span className="font-normal text-muted">({t('form.optional')})</span></label>
                   <RatingInput value={communicationRating} onChange={setCommunicationRating} />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-ink mb-2">{t('rating.value')} *</label>
+                  <label className="block text-sm font-semibold text-ink mb-2">{t('rating.value')} <span className="font-normal text-muted">({t('form.optional')})</span></label>
                   <RatingInput value={valueRating} onChange={setValueRating} />
                 </div>
               </div>

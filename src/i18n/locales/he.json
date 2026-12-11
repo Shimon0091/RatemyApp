@@ -60,9 +60,7 @@
     "overall": "דירוג כללי",
     "maintenance": "איכות תחזוקה",
     "communication": "תקשורת ותגובתיות",
-    "value": "יחס מחיר-ערך",
-    "contractCompliance": "כיבוד תנאי החוזה",
-    "timelyRepairs": "תיקונים בזמן סביר"
+    "value": "יחס מחיר-ערך"
   },
   "property": {
     "address": "כתובת",
@@ -249,7 +247,7 @@
     "cannotEditPublished": "אי אפשר לערוך ביקורת שכבר פורסמה. אפשר למחוק אותה ולכתוב ביקורת חדשה.",
     "reviewTextRequired": "יש להזין טקסט ביקורת",
     "reviewTextTooShort": "הביקורת חייבת להכיל לפחות 20 תווים",
-    "allRatingsRequired": "יש למלא את כל הדירוגים",
+    "overallRatingRequired": "יש לתת דירוג כללי",
     "success": "הביקורת עודכנה בהצלחה!",
     "save": "שמור שינויים",
     "notice": {

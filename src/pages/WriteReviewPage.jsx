@@ -116,8 +116,6 @@ export default function WriteReviewPage() {
   const [overallRating, setOverallRating] = useState(initial.overallRating || 0);
   const [maintenanceQuality, setMaintenanceQuality] = useState(initial.maintenanceQuality || 0);
   const [landlordCommunication, setLandlordCommunication] = useState(initial.landlordCommunication || 0);
-  const [contractCompliance, setContractCompliance] = useState(initial.contractCompliance || 0);
-  const [timelyRepairs, setTimelyRepairs] = useState(initial.timelyRepairs || 0);
   const [valueRating, setValueRating] = useState(initial.valueRating || 0);
 
   // Step 3: Additional Details
@@ -303,10 +301,6 @@ export default function WriteReviewPage() {
       setError('יש לתת דירוג כללי');
       return;
     }
-    if (!maintenanceQuality || !landlordCommunication || !contractCompliance || !timelyRepairs || !valueRating) {
-      setError('יש למלא את כל הדירוגים');
-      return;
-    }
     setError('');
     setStep(3);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -321,8 +315,7 @@ export default function WriteReviewPage() {
           propertyId: initial.propertyId,
           step,
           street, buildingNumber, floor, apartment, city,
-          overallRating, maintenanceQuality, landlordCommunication,
-          contractCompliance, timelyRepairs, valueRating,
+          overallRating, maintenanceQuality, landlordCommunication, valueRating,
           reviewText, depositReturned, contractRespected, repairsTimely,
           parkingAvailable, niceNeighbors, nearbyAmenities,
           rentAmount, moveInDate, moveOutDate,
@@ -636,16 +629,17 @@ export default function WriteReviewPage() {
 
                 <div className="space-y-5">
                   {[
-                    { label: t('rating.overall'), value: overallRating, onChange: setOverallRating },
+                    { label: t('rating.overall'), value: overallRating, onChange: setOverallRating, isRequired: true },
                     { label: t('rating.maintenance'), value: maintenanceQuality, onChange: setMaintenanceQuality },
                     { label: t('rating.communication'), value: landlordCommunication, onChange: setLandlordCommunication },
-                    { label: t('rating.contractCompliance'), value: contractCompliance, onChange: setContractCompliance },
-                    { label: t('rating.timelyRepairs'), value: timelyRepairs, onChange: setTimelyRepairs },
                     { label: t('rating.value'), value: valueRating, onChange: setValueRating },
                   ].map((r) => (
                     <div key={r.label} className="rounded-xl bg-canvas border border-black/5 p-4">
                       <label className="block text-sm font-semibold text-ink mb-2">
-                        {r.label} <span className="text-red-500">*</span>
+                        {r.label}{' '}
+                        {r.isRequired
+                          ? <span className="text-red-500">*</span>
+                          : <span className="font-normal text-muted">({t('form.optional')})</span>}
                       </label>
                       <RatingInput value={r.value} onChange={r.onChange} />
                     </div>
