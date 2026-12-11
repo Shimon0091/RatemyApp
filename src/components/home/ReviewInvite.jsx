@@ -14,6 +14,7 @@ const DISMISS_DAYS = 14
 const SHOW_AFTER_MS = 9000
 const SHOW_AFTER_SCROLL = 0.3
 const DAY_MS = 24 * 60 * 60 * 1000
+const INVITE_BUTTON = 'כתבו ביקורת'
 
 function readStorage(key) {
   try {
@@ -93,7 +94,7 @@ export default function ReviewInvite() {
           className="mt-4 inline-flex items-center gap-2 bg-amber-cta text-white px-5 py-2.5 font-heading font-bold hover:bg-amber-600"
         >
           <LineEdit width="17" height="17" />
-          {t('coldStart.cta')}
+          {INVITE_BUTTON}
           <LineArrowLeft width="17" height="17" />
         </Link>
       </div>

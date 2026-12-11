@@ -17,11 +17,12 @@ function EntryActions() {
   const { t } = useTranslation()
   const chips = [t('trust.chipAnonymous'), t('trust.chipModerated'), t('trust.chipFree')]
   return (
-    <section className="grid md:grid-cols-2">
-      <div className="bg-amber-100 px-5 lg:px-10 py-12 md:py-14 flex justify-start md:justify-end">
-        <div className="w-full max-w-[34rem]">
+    <section className="bg-white">
+      <div className={`${WRAP} grid md:grid-cols-2`}>
+      <div className="py-12 md:py-14 md:pl-10">
+        <div>
           <h2 className="font-heading font-black text-3xl lg:text-4xl text-ink">{CTA.write.title}</h2>
-          <p className="mt-2 text-ink/75 text-lg">{CTA.write.text}</p>
+          <p className="mt-2 text-muted text-lg">{CTA.write.text}</p>
           <Link
             to={CTA.write.to}
             className="mt-6 inline-flex items-center gap-2 bg-amber-cta text-white px-7 py-3.5 text-lg font-heading font-bold shadow-[0_12px_28px_-14px_rgba(143,82,0,0.9)] hover:bg-amber-600"
@@ -32,8 +33,8 @@ function EntryActions() {
           </Link>
         </div>
       </div>
-      <div className="bg-white px-5 lg:px-10 py-12 md:py-14 flex justify-start">
-        <div className="w-full max-w-[34rem]">
+      <div className="py-12 md:py-14 md:pr-10 border-t md:border-t-0 md:border-r border-ink/10">
+        <div>
           <h2 className="font-heading font-black text-3xl lg:text-4xl text-ink">{CTA.read.title}</h2>
           <p className="mt-2 text-muted text-lg">{CTA.read.text}</p>
           <Link
@@ -50,6 +51,7 @@ function EntryActions() {
             ))}
           </p>
         </div>
+      </div>
       </div>
     </section>
   )
