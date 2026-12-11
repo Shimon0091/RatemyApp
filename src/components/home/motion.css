@@ -1,21 +1,6 @@
 /* Decorative motion for the home-page design options. Text never waits on
    these classes: only lines, bars and markers move. All off under reduced motion. */
 
-.hv-draw path,
-.hv-draw line,
-.hv-draw rect,
-.hv-draw circle.hv-stroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.4s cubic-bezier(.3, .6, .2, 1);
-}
-.is-in .hv-draw path,
-.is-in .hv-draw line,
-.is-in .hv-draw rect,
-.is-in .hv-draw circle.hv-stroke {
-  stroke-dashoffset: 0;
-}
-
 .hv-rule {
   transform: scaleX(0);
   transform-origin: right center;
@@ -64,16 +49,7 @@
 .hv-d7 { transition-delay: 1.35s; }
 .hv-d8 { transition-delay: 1.55s; }
 
-/* drafting grid (option a) */
-.hv-grid-bg {
-  background-color: #FAF8F4;
-  background-image:
-    linear-gradient(rgba(14, 90, 84, .055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 90, 84, .055) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-/* soft field (option c) */
+/* soft colour field */
 .hv-field-bg {
   background:
     radial-gradient(60rem 30rem at 85% 0%, rgba(14, 90, 84, .07), transparent 60%),
@@ -81,28 +57,8 @@
     #FAF8F4;
 }
 
-/* building windows (option b) */
-.hv-win {
-  transition: fill .6s ease, opacity .6s ease;
-}
-
-/* accordion plus (option b) */
-.hv-plus {
-  transition: transform .3s ease;
-}
-details[open] .hv-plus {
-  transform: rotate(45deg);
-}
-details > summary {
-  list-style: none;
-}
-details > summary::-webkit-details-marker {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .hv-draw path, .hv-draw line, .hv-draw rect, .hv-draw circle.hv-stroke,
-  .hv-rule, .hv-rule-y, .hv-bar, .hv-dot, .hv-win, .hv-plus {
+  .hv-rule, .hv-rule-y, .hv-bar, .hv-dot {
     transition: none !important;
   }
 }
