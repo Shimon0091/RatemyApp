@@ -5,6 +5,9 @@ import Seo, { BASE_URL, SITE_NAME } from '../components/Seo'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import SearchBar from '../components/SearchBar'
+import {
+  WhySection, ReviewContentsSection, WhoSection, ShortQuestionsSection, ClosingBand,
+} from '../components/home/HomeStory'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getTopRatedProperties } from '../lib/database'
 import { supabase } from '../lib/supabase'
@@ -311,6 +314,12 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ============ WHY, WHAT A REVIEW TELLS, WHO, QUESTIONS ============ */}
+        <WhySection />
+        <ReviewContentsSection />
+        <WhoSection />
+        <ShortQuestionsSection />
+
         {/* ============ TOP RATED PROPERTIES ============ */}
         {topProperties.length > 0 && (
           <section id="top" className="py-20 lg:py-28 bg-sand">
@@ -389,6 +398,8 @@ export default function HomePage() {
             </div>
           </section>
         )}
+
+        <ClosingBand />
       </main>
 
       <Footer />

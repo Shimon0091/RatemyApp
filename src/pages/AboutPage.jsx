@@ -6,7 +6,7 @@ import PageHero from '../components/PageHero'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import {
   LineBadgeCheck, LineSearch, LineEdit, LineArrowLeft,
-  LineHeart, LineUser, LineShekel, LineBuilding,
+  LineHeart, LineUser, LineShekel, LineBuilding, LineUsers,
 } from '../components/icons/line'
 
 const principles = [
@@ -51,12 +51,28 @@ export default function AboutPage() {
             </p>
             <h2 className="font-heading font-bold text-2xl text-ink mt-8">למה הקמנו את דירגון?</h2>
             <p className="mt-3 text-muted leading-relaxed">
-              כשוכרים בעצמנו, נתקלנו בבעיה חוזרת: אין דרך לדעת מה באמת מחכה לך בדירה חדשה.
-              האם בעל הבית מגיב? האם התחזוקה טובה? האם הפיקדון יוחזר?
+              כשוכרים בעצמנו, נתקלנו בבעיה חוזרת: קשה לדעת מה מחכה בדירה חדשה.
+              האם בעל הדירה עונה? האם מתקנים תקלות? האם הפיקדון חוזר?
             </p>
             <p className="mt-3 text-muted leading-relaxed">
-              דירגון נולד כדי ליצור שקיפות בשוק השכירות ולתת לשוכרים כלי לקבלת החלטות.
+              את התשובות יודעים רק מי שגרו שם. דירגון נולד כדי ליצור שקיפות בשוק השכירות:
+              שוכרים משתפים איך היה לגור בדירה, כדי שמי שמחפש דירה יוכל לקרוא לפני שהוא חותם.
             </p>
+          </div>
+
+          {/* Who we are */}
+          <div className="reveal bg-white rounded-2xl shadow-card border border-black/5 p-8 lg:p-10 flex flex-col sm:flex-row gap-6 items-start">
+            <span className="grid place-items-center shrink-0 w-14 h-14 rounded-2xl bg-petrol text-white">
+              <LineUsers width="28" height="28" />
+            </span>
+            <div>
+              <h2 className="font-heading font-bold text-2xl text-ink">מי אנחנו</h2>
+              <p className="mt-3 text-muted leading-relaxed text-lg">
+                אנחנו מהנדסים שגרים בתל אביב, ושוכרים בעצמנו. כשמזמינים בעל מקצוע קוראים קודם מה אחרים כתבו עליו,
+                ורצינו שאפשר יהיה לעשות את אותו הדבר עם דירה. אז בנינו את דירגון: פרויקט עצמאי,
+                שלא שייך למתווכים או לבעלי דירות.
+              </p>
+            </div>
           </div>
 
           {/* How it works */}
