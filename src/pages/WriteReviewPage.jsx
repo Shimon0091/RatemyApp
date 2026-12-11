@@ -7,6 +7,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import RatingInput from '../components/RatingInput';
 import { logger } from '../utils/logger';
+import { trackFormStep } from '../lib/formStepTracking';
 import {
   LinePin, LineBuilding, LineStarSolid, LineDoc, LineCheck, LineX,
   LineArrowLeft, LineArrowRight, LineAlert, LineSearch, LineLock,
@@ -142,6 +143,11 @@ export default function WriteReviewPage() {
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
     }
   }, [initial.fromDraft]);
+
+  // Cookieless step counting (Vercel Web Analytics): shows how many visitors reach each step.
+  useEffect(() => {
+    trackFormStep(step);
+  }, [step]);
 
   // Load Google Maps SDK
   const [mapsReady, setMapsReady] = useState(false);
@@ -344,6 +350,7 @@ export default function WriteReviewPage() {
     // at the final submit. Save progress and bounce through /login, then resume.
     if (!user) {
       persistDraft();
+      trackFormStep('login-gate');
       navigate('/login', { state: { from: '/write-review' } });
       return;
     }
@@ -392,6 +399,7 @@ export default function WriteReviewPage() {
       // Clear any lingering draft and land on the profile with a clear
       // "received, pending approval" confirmation (ProfilePage renders state.message).
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+      trackFormStep('sent');
       navigate('/profile', {
         state: { message: 'הביקורת התקבלה וממתינה לאישור. היא תעלה לאתר אחרי שתאושר.' },
       });
