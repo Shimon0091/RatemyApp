@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Seo, { BASE_URL, SITE_NAME } from '../components/Seo'
 import Header from '../components/Header'
@@ -8,6 +8,13 @@ import SearchBar from '../components/SearchBar'
 import {
   WhySection, ReviewContentsSection, WhoSection, ShortQuestionsSection, ClosingBand,
 } from '../components/home/HomeStory'
+import BelowHeroA from '../components/home/variants/BelowHeroA'
+import BelowHeroB from '../components/home/variants/BelowHeroB'
+import BelowHeroC from '../components/home/variants/BelowHeroC'
+
+// Design options for the part below the hero, shown only with ?v=a|b|c.
+// Preview aid: removed once the owner picks one.
+const DESIGN_OPTIONS = { a: BelowHeroA, b: BelowHeroB, c: BelowHeroC }
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getTopRatedProperties } from '../lib/database'
 import { supabase } from '../lib/supabase'
@@ -47,6 +54,8 @@ const IconBuilding = (p) => (
 
 export default function HomePage() {
   const { t } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const DesignOption = DESIGN_OPTIONS[searchParams.get('v')] || null
   const [topProperties, setTopProperties] = useState([])
   const [stats, setStats] = useState({ totalReviews: 0, totalProperties: 0 })
   const [loading, setLoading] = useState(true)
@@ -201,6 +210,7 @@ export default function HomePage() {
           </div>
         </section>
 
+        {DesignOption ? <DesignOption topProperties={topProperties} /> : (<>
         {/* ============ OVERLAPPING CTA CARDS ============ */}
         <section className="relative z-30 max-w-6xl mx-auto px-5 lg:px-8 -mt-24 lg:-mt-28">
           <div className="grid md:grid-cols-2 gap-5">
@@ -400,6 +410,7 @@ export default function HomePage() {
         )}
 
         <ClosingBand />
+        </>)}
       </main>
 
       <Footer />
